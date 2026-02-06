@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Furqan Shahid | Video Editor & Motion Designer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a0a;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        
+        .grain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+        
+        .cursor-dot,
+        .cursor-outline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+        
+        .cursor-dot {
+            width: 5px;
+            height: 5px;
+            background-color: #3b82f6;
+        }
+        
+        .cursor-outline {
+            width: 30px;
+            height: 30px;
+            border: 1px solid rgba(59, 130, 246, 0.5);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+        
+        .hover-expand .cursor-outline {
+            width: 60px;
+            height: 60px;
+            background-color: rgba(59, 130, 246, 0.1);
+            border-color: #3b82f6;
+        }
+        
+        .nav-link {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: #3b82f6;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            transform: translateX(0);
+        }
+        
+        .hero-text {
+            font-size: clamp(3rem, 10vw, 8rem);
+            line-height: 0.9;
+            letter-spacing: -0.02em;
+        }
+        
+        .marquee-container {
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        
+        .marquee-content {
+            display: inline-block;
+            animation: marquee 20s linear infinite;
+        }
+        
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        
+        .skill-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.01) 100%);
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        
+        .skill-card:hover {
+            border-color: #3b82f6;
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(59, 130, 246, 0.2);
+        }
+        
+        .timeline-item {
+            position: relative;
+            padding-left: 2rem;
+            border-left: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -5px;
+            top: 0;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #3b82f6;
+            box-shadow: 0 0 20px #3b82f6;
+        }
+        
+        .project-card {
+            position: relative;
+            overflow: hidden;
+            background: #111;
+            border-radius: 1rem;
+        }
+        
+        .project-card img {
+            transition: transform 0.6s ease;
+        }
+        
+        .project-card:hover img {
+            transform: scale(1.1);
+        }
+        
+        .project-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            display: flex;
+            align-items: flex-end;
+            padding: 2rem;
+        }
+        
+        .project-card:hover .project-overlay {
+            opacity: 1;
+        }
+        
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 100px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-primary:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(59, 130, 246, 0.4);
+        }
+        
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .text-gradient {
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        
+        .video-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.3;
+            z-index: -1;
+        }
+        
+        .adobe-icon {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .adobe-icon:hover {
+            transform: scale(1.1) rotate(5deg);
+        }
+        
+        .ae { background: #9999ff; color: #00005b; }
+        .pr { background: #9999ff; color: #00005b; }
+        .ps { background: #31a8ff; color: #001e36; }
+        .au { background: #9999ff; color: #00005b; }
+        .ai { background: #ff9a00; color: #330000; }
+        .canva { background: #00c4cc; color: white; }
+    </style>
+</head>
+<body class="antialiased">
+    <div class="grain"></div>
+    <div class="cursor-dot hidden md:block"></div>
+    <div class="cursor-outline hidden md:block"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 px-6 py-4 mix-blend-difference">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <a href="#" class="text-2xl font-bold tracking-tighter hover:text-blue-400 transition-colors">FURQAN.</a>
+            <div class="hidden md:flex gap-8">
+                <a href="#about" class="nav-link text-sm uppercase tracking-widest hover:text-blue-400 transition-colors">About</a>
+                <a href="#work" class="nav-link text-sm uppercase tracking-widest hover:text-blue-400 transition-colors">Work</a>
+                <a href="#skills" class="nav-link text-sm uppercase tracking-widest hover:text-blue-400 transition-colors">Skills</a>
+                <a href="#contact" class="nav-link text-sm uppercase tracking-widest hover:text-blue-400 transition-colors">Contact</a>
+            </div>
+            <button class="md:hidden text-white" onclick="toggleMenu()">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="fixed inset-0 bg-black z-40 transform translate-x-full transition-transform duration-300 md:hidden flex items-center justify-center">
+        <div class="flex flex-col gap-8 text-center">
+            <a href="#about" onclick="toggleMenu()" class="text-3xl font-bold hover:text-blue-400">About</a>
+            <a href="#work" onclick="toggleMenu()" class="text-3xl font-bold hover:text-blue-400">Work</a>
+            <a href="#skills" onclick="toggleMenu()" class="text-3xl font-bold hover:text-blue-400">Skills</a>
+            <a href="#contact" onclick="toggleMenu()" class="text-3xl font-bold hover:text-blue-400">Contact</a>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center justify-center overflow-hidden px-6">
+        <div class="absolute inset-0 bg-gradient-to-b from-blue-900/20 to-transparent"></div>
+        
+        <div class="max-w-7xl mx-auto w-full relative z-10">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div class="space-y-8">
+                    <div class="overflow-hidden">
+                        <p class="text-blue-400 font-medium tracking-widest uppercase text-sm reveal">Video Editor & Motion Designer</p>
+                    </div>
+                    <h1 class="hero-text font-bold reveal">
+                        MUHAMMAD<br>
+                        <span class="text-gradient">FURQAN</span><br>
+                        SHAHID
+                    </h1>
+                    <p class="text-gray-400 text-lg max-w-md reveal">
+                        Crafting visual stories that captivate. 3+ years of experience, 150+ successful projects, 10M+ views.
+                    </p>
+                    <div class="flex gap-4 reveal">
+                        <a href="#work" class="btn-primary">
+                            View Work
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                        </a>
+                        <a href="#contact" class="px-8 py-4 rounded-full border border-white/20 hover:bg-white/10 transition-all">
+                            Get in Touch
+                        </a>
+                    </div>
+                </div>
+                <div class="relative reveal">
+                    <div class="relative w-full aspect-[3/4] rounded-2xl overflow-hidden floating">
+                        <div class="absolute inset-0 bg-gradient-to-t from-blue-600/20 to-transparent z-10"></div>
+                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&h=1000&fit=crop" alt="Furqan Shahid" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700">
+                    </div>
+                    <div class="absolute -bottom-6 -right-6 bg-blue-600 text-white p-6 rounded-2xl shadow-2xl">
+                        <p class="text-3xl font-bold">3+</p>
+                        <p class="text-sm opacity-80">Years Experience</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-bounce">
+            <svg class="w-6 h-6 text-white/50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
+        </div>
+    </section>
+
+    <!-- Marquee -->
+    <div class="py-8 border-y border-white/10 bg-white/5 backdrop-blur-sm">
+        <div class="marquee-container">
+            <div class="marquee-content text-4xl font-bold text-white/20">
+                VIDEO EDITING • MOTION GRAPHICS • VISUAL EFFECTS • COLOR GRADING • SHORT FORM • LONG FORM • CREATIVE DIRECTION • VIDEO EDITING • MOTION GRAPHICS • VISUAL EFFECTS • COLOR GRADING • SHORT FORM • LONG FORM • CREATIVE DIRECTION •
+            </div>
+        </div>
+    </div>
+
+    <!-- About Section -->
+    <section id="about" class="py-32 px-6 relative">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid md:grid-cols-2 gap-16 items-center">
+                <div class="space-y-6 reveal">
+                    <h2 class="text-5xl md:text-6xl font-bold leading-tight">
+                        Creating <span class="text-gradient">Visual</span> Experiences That Matter
+                    </h2>
+                </div>
+                <div class="space-y-6 reveal">
+                    <p class="text-xl text-gray-300 leading-relaxed">
+                        I'm an experienced video editor and motion designer with a passion for storytelling through visual media. Based in Pakistan, working globally with clients from Serbia to Canada.
+                    </p>
+                    <p class="text-gray-400 leading-relaxed">
+                        My journey began with a fascination for how moving images can evoke emotions and drive engagement. Today, I partner with leading social media influencers and agencies to deliver content that not only looks stunning but performs exceptionally.
+                    </p>
+                    <div class="grid grid-cols-3 gap-6 pt-6">
+                        <div class="text-center">
+                            <p class="text-4xl font-bold text-blue-400">150+</p>
+                            <p class="text-sm text-gray-500 mt-1">Projects</p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-4xl font-bold text-blue-400">10M+</p>
+                            <p class="text-sm text-gray-500 mt-1">Views</p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-4xl font-bold text-blue-400">3+</p>
+                            <p class="text-sm text-gray-500 mt-1">Countries</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Experience Section -->
+    <section class="py-32 px-6 bg-white/5">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-5xl font-bold mb-16 reveal">Experience</h2>
+            <div class="space-y-12 max-w-3xl">
+                <div class="timeline-item reveal">
+                    <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-2">
+                        <h3 class="text-2xl font-bold">Video Editor & Motion Designer</h3>
+                        <span class="text-blue-400 font-mono text-sm">2024 - Present</span>
+                    </div>
+                    <p class="text-gray-400 mb-2">Creo Social, Canada</p>
+                    <p class="text-gray-500">Freelance collaboration creating engaging social media content and motion graphics for Canadian digital agency.</p>
+                </div>
+                
+                <div class="timeline-item reveal">
+                    <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-2">
+                        <h3 class="text-2xl font-bold">Video Editor & Motion Designer</h3>
+                        <span class="text-blue-400 font-mono text-sm">2024 - 2024</span>
+                    </div>
+                    <p class="text-gray-400 mb-2">Roshan Studio, Pakistan</p>
+                    <p class="text-gray-500">Produced high-quality video content and motion graphics for diverse client portfolio.</p>
+                </div>
+                
+                <div class="timeline-item reveal">
+                    <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-2">
+                        <h3 class="text-2xl font-bold">Video Editor & Motion Designer</h3>
+                        <span class="text-blue-400 font-mono text-sm">2023 - 2024</span>
+                    </div>
+                    <p class="text-gray-400 mb-2">Increment Agency, Serbia</p>
+                    <p class="text-gray-500">International freelance position delivering premium video editing and motion design solutions.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Skills Section -->
+    <section id="skills" class="py-32 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid md:grid-cols-2 gap-16">
+                <div>
+                    <h2 class="text-5xl font-bold mb-8 reveal">Expertise</h2>
+                    <p class="text-gray-400 mb-12 reveal">
+                        Specialized in creating compelling visual content across multiple formats and platforms.
+                    </p>
+                    
+                    <div class="space-y-4">
+                        <div class="skill-card p-6 rounded-2xl reveal">
+                            <h3 class="text-xl font-bold mb-2">Video Editing</h3>
+                            <p class="text-gray-400 text-sm">Short Form & Long Form Content</p>
+                        </div>
+                        <div class="skill-card p-6 rounded-2xl reveal">
+                            <h3 class="text-xl font-bold mb-2">Motion Design</h3>
+                            <p class="text-gray-400 text-sm">Motion Graphics & Visual Effects</p>
+                        </div>
+                        <div class="skill-card p-6 rounded-2xl reveal">
+                            <h3 class="text-xl font-bold mb-2">Graphic Design</h3>
+                            <p class="text-gray-400 text-sm">Visual Identity & Brand Assets</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="text-3xl font-bold mb-8 reveal">Tools I Use</h3>
+                    <div class="grid grid-cols-3 gap-4 mb-12">
+                        <div class="adobe-icon ae reveal">Ae</div>
+                        <div class="adobe-icon pr reveal">Pr</div>
+                        <div class="adobe-icon ps reveal">Ps</div>
+                        <div class="adobe-icon au reveal">Au</div>
+                        <div class="adobe-icon ai reveal">Ai</div>
+                        <div class="adobe-icon canva reveal">Ca</div>
+                    </div>
+
+                    <h3 class="text-3xl font-bold mb-8 reveal">Soft Skills</h3>
+                    <div class="flex flex-wrap gap-3 reveal">
+                        <span class="px-4 py-2 bg-blue-600/20 text-blue-400 rounded-full text-sm border border-blue-600/30">Creativity</span>
+                        <span class="px-4 py-2 bg-white/10 text-white rounded-full text-sm border border-white/20">Time Management</span>
+                        <span class="px-4 py-2 bg-white/10 text-white rounded-full text-sm border border-white/20">Team Work</span>
+                        <span class="px-4 py-2 bg-blue-600/20 text-blue-400 rounded-full text-sm border border-blue-600/30">Dedicated</span>
+                        <span class="px-4 py-2 bg-white/10 text-white rounded-full text-sm border border-white/20">Flexibility</span>
+                        <span class="px-4 py-2 bg-blue-600/20 text-blue-400 rounded-full text-sm border border-blue-600/30">Communication</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Work Section -->
+    <section id="work" class="py-32 px-6 bg-white/5">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-16">
+                <div>
+                    <h2 class="text-5xl font-bold mb-4 reveal">Selected Work</h2>
+                    <p class="text-gray-400 reveal">A glimpse into my creative portfolio</p>
+                </div>
+                <a href="https://drive.google.com/drive/folders/1Gtgxg8AN51EGGGvgNQIYf2Bb0CndFWta?usp=drive_link" target="_blank" class="btn-primary mt-6 md:mt-0 reveal">
+                    View Full Portfolio
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                </a>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Project 1 -->
+                <div class="project-card aspect-video reveal cursor-pointer" onclick="openDrive()">
+                    <img src="https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?w=800&h=450&fit=crop" alt="Motion Graphics Project" class="w-full h-full object-cover">
+                    <div class="project-overlay">
+                        <div>
+                            <h3 class="text-xl font-bold mb-1">Motion Graphics Reel</h3>
+                            <p class="text-gray-400 text-sm">After Effects • 2024</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 2 -->
+                <div class="project-card aspect-video reveal cursor-pointer" onclick="openDrive()">
+                    <img src="https://images.unsplash.com/photo-1536240478700-b869070f9279?w=800&h=450&fit=crop" alt="Video Editing Project" class="w-full h-full object-cover">
+                    <div class="project-overlay">
+                        <div>
+                            <h3 class="text-xl font-bold mb-1">Social Media Campaign</h3>
+                            <p class="text-gray-400 text-sm">Premiere Pro • 2024</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 3 -->
+                <div class="project-card aspect-video reveal cursor-pointer" onclick="openDrive()">
+                    <img src="https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?w=800&h=450&fit=crop" alt="Visual Effects Project" class="w-full h-full object-cover">
+                    <div class="project-overlay">
+                        <div>
+                            <h3 class="text-xl font-bold mb-1">Visual Effects Showreel</h3>
+                            <p class="text-gray-400 text-sm">After Effects • 2023</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 4 -->
+                <div class="project-card aspect-video reveal cursor-pointer" onclick="openDrive()">
+                    <img src="https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?w=800&h=450&fit=crop" alt="Short Form Content" class="w-full h-full object-cover">
+                    <div class="project-overlay">
+                        <div>
+                            <h3 class="text-xl font-bold mb-1">Short Form Content</h3>
+                            <p class="text-gray-400 text-sm">Multi-platform • 2024</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 5 -->
+                <div class="project-card aspect-video reveal cursor-pointer" onclick="openDrive()">
+                    <img src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=800&h=450&fit=crop" alt="Brand Identity" class="w-full h-full object-cover">
+                    <div class="project-overlay">
+                        <div>
+                            <h3 class="text-xl font-bold mb-1">Brand Identity Motion</h3>
+                            <p class="text-gray-400 text-sm">Illustrator • After Effects • 2023</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 6 -->
+                <div class="project-card aspect-video reveal cursor-pointer group" onclick="openDrive()">
+                    <div class="absolute inset-0 bg-blue-600/20 flex items-center justify-center">
+                        <div class="text-center">
+                            <svg class="w-16 h-16 mx-auto mb-4 text-blue-400 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                            <p class="text-lg font-bold">View All Projects</p>
+                            <p class="text-sm text-gray-400">Google Drive Portfolio</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Education Section -->
+    <section class="py-32 px-6">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-5xl font-bold mb-16 reveal">Education</h2>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="skill-card p-8 rounded-2xl reveal">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="text-2xl font-bold mb-2">Intermediate in CS</h3>
+                            <p class="text-gray-400">Punjab Group of Colleges</p>
+                        </div>
+                        <span class="px-4 py-1 bg-blue-600/20 text-blue-400 rounded-full text-sm">2021 - 2023</span>
+                    </div>
+                    <p class="text-gray-500">Computer Science intermediate education with focus on digital technologies and programming fundamentals.</p>
+                </div>
+
+                <div class="skill-card p-8 rounded-2xl reveal">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="text-2xl font-bold mb-2">Matriculation in CS</h3>
+                            <p class="text-gray-400">Penguin International School</p>
+                        </div>
+                        <span class="px-4 py-1 bg-blue-600/20 text-blue-400 rounded-full text-sm">2019 - 2021</span>
+                    </div>
+                    <p class="text-gray-500">Foundation in computer science and digital media, sparking the journey into creative technology.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-32 px-6 bg-white/5 relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-r from-blue-600/10 to-purple-600/10"></div>
+        <div class="max-w-4xl mx-auto text-center relative z-10">
+            <h2 class="text-6xl md:text-7xl font-bold mb-8 reveal">Let's Create<br><span class="text-gradient">Together</span></h2>
+            <p class="text-xl text-gray-400 mb-12 reveal">Ready to bring your vision to life? Let's discuss your next project.</p>
+            
+            <div class="grid md:grid-cols-3 gap-6 mb-12">
+                <a href="mailto:furqan.kh4n1@gmail.com" class="skill-card p-6 rounded-2xl hover:border-blue-400 transition-all group reveal">
+                    <svg class="w-8 h-8 mx-auto mb-4 text-blue-400 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                    <p class="text-sm text-gray-400 mb-1">Email</p>
+                    <p class="font-medium">furqan.kh4n1@gmail.com</p>
+                </a>
+                
+                <a href="https://instagram.com/furqan.luminex" target="_blank" class="skill-card p-6 rounded-2xl hover:border-pink-400 transition-all group reveal">
+                    <svg class="w-8 h-8 mx-auto mb-4 text-pink-400 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37zm1.5-4.87h.01M7.5 3h9a4.5 4.5 0 014.5 4.5v9a4.5 4.5 0 01-4.5 4.5h-9A4.5 4.5 0 013 16.5v-9A4.5 4.5 0 017.5 3z"></path></svg>
+                    <p class="text-sm text-gray-400 mb-1">Instagram</p>
+                    <p class="font-medium">@furqan.luminex</p>
+                </a>
+                
+                <a href="https://wa.me/923325058773" target="_blank" class="skill-card p-6 rounded-2xl hover:border-green-400 transition-all group reveal">
+                    <svg class="w-8 h-8 mx-auto mb-4 text-green-400 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+                    <p class="text-sm text-gray-400 mb-1">WhatsApp</p>
+                    <p class="font-medium">+92 332 5058 773</p>
+                </a>
+            </div>
+
+            <p class="text-gray-500 text-sm reveal">Based in Pakistan • Working Globally</p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-8 px-6 border-t border-white/10">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <p class="text-gray-500 text-sm">© 2024 Muhammad Furqan Shahid. All rights reserved.</p>
+            <div class="flex gap-6">
+                <a href="https://instagram.com/furqan.luminex" target="_blank" class="text-gray-500 hover:text-white transition-colors">Instagram</a>
+                <a href="mailto:furqan.kh4n1@gmail.com" class="text-gray-500 hover:text-white transition-colors">Email</a>
+                <a href="https://drive.google.com/drive/folders/1Gtgxg8AN51EGGGvgNQIYf2Bb0CndFWta?usp=drive_link" target="_blank" class="text-gray-500 hover:text-white transition-colors">Portfolio</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Register GSAP ScrollTrigger
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Custom Cursor
+        const cursorDot = document.querySelector('.cursor-dot');
+        const cursorOutline = document.querySelector('.cursor-outline');
+        
+        window.addEventListener('mousemove', (e) => {
+            const posX = e.clientX;
+            const posY = e.clientY;
+            
+            cursorDot.style.left = `${posX}px`;
+            cursorDot.style.top = `${posY}px`;
+            
+            cursorOutline.animate({
+                left: `${posX}px`,
+                top: `${posY}px`
+            }, { duration: 500, fill: "forwards" });
+        });
+
+        // Hover effect for cursor
+        const interactiveElements = document.querySelectorAll('a, button, .project-card, .skill-card');
+        interactiveElements.forEach(el => {
+            el.addEventListener('mouseenter', () => document.body.classList.add('hover-expand'));
+            el.addEventListener('mouseleave', () => document.body.classList.remove('hover-expand'));
+        });
+
+        // Reveal animations
+        const revealElements = document.querySelectorAll('.reveal');
+        revealElements.forEach((element, index) => {
+            gsap.to(element, {
+                scrollTrigger: {
+                    trigger: element,
+                    start: "top 85%",
+                    toggleActions: "play none none reverse"
+                },
+                opacity: 1,
+                y: 0,
+                duration: 0.8,
+                delay: index * 0.05,
+                ease: "power3.out"
+            });
+        });
+
+        // Mobile menu toggle
+        function toggleMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('translate-x-full');
+        }
+
+        // Open Drive function
+        function openDrive() {
+            window.open('https://drive.google.com/drive/folders/1Gtgxg8AN51EGGGvgNQIYf2Bb0CndFWta?usp=drive_link', '_blank');
+        }
+
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Parallax effect for hero image
+        gsap.to(".floating", {
+            scrollTrigger: {
+                trigger: "body",
+                start: "top top",
+                end: "bottom top",
+                scrub: 1
+            },
+            y: 100,
+            ease: "none"
+        });
+    </script>
+</body>
+</html>
